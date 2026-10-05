@@ -189,6 +189,19 @@
     margin-bottom: 0;
     display: block;
   }
+  .brand-flower {
+    font-family: initial;
+    font-size: 0.85em;
+    vertical-align: 0.03em;
+  }
+  .brand-link {
+    color: inherit;
+    text-decoration: none;
+    letter-spacing: inherit;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .2s;
+  }
+  .brand-link:hover { opacity: 0.65; }
 
   /* ─── Main wrap ─── */
   .main-wrap {
@@ -1161,6 +1174,61 @@
     60%     { transform: translateX(-4px); }
     80%     { transform: translateX(4px); }
   }
+
+  /* ─── フッター：アプリ一覧アイコン・Xリンク（パターンA：下部固定） ─── */
+  .x-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px 0;
+  }
+  .x-footer-icons { display: flex; align-items: center; gap: 8px; }
+  .x-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    text-decoration: none;
+    transition: background .2s, border-color .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .x-icon-btn svg { fill: var(--text-sub); }
+  .x-icon-btn:hover { background: #f4faf8; border-color: var(--border); }
+  @media (hover: hover) {
+    .x-icon-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      transform: translateY(4px);
+      background: var(--text);
+      color: #fff;
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 10px;
+      letter-spacing: .04em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s, transform .15s;
+      z-index: 20;
+    }
+    .x-icon-btn:hover::after { opacity: .88; transform: translateY(0); }
+  }
+  .last-updated {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 11px;
+    color: var(--text);
+    opacity: 0.45;
+    letter-spacing: .06em;
+    margin: 0; padding: 0;
+  }
 </style>
 </head>
 <body>
@@ -1212,7 +1280,7 @@
   <h2>Tarot Reading</h2>
   <div class="title-sub">大アルカナ 22枚</div>
   <div class="title-feature">✦ 占い結果をコピーして、AIに読み解いてもらえます</div>
-  <span class="brand">✿ YUCCHI ✿</span>
+  <span class="brand"><a class="brand-link" href="https://webkorisu.github.io/yucchis-portal/" target="_blank" rel="noopener noreferrer" aria-label="✿ YUCCHIのアプリ一覧を開く"><span class="brand-flower">✿</span> YUCCHI <span class="brand-flower">✿</span></a></span>
 
 </header>
 
@@ -1303,8 +1371,22 @@
     </div>
 
   </div>
-  <div style="text-align:right; font-family:'Zen Maru Gothic',sans-serif; font-size:11px; color:var(--text); opacity:0.45; letter-spacing:.06em; margin-top:4px; padding-right:4px;">
-    最終更新：2026.09.28
+  <div class="x-footer-row">
+    <div class="x-footer-icons">
+      <a href="https://webkorisu.github.io/yucchis-portal/" target="_blank" rel="noopener noreferrer"
+         aria-label="✿ YUCCHIのアプリ一覧を開く" data-tooltip="アプリ一覧へ" class="x-icon-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.74 1.67 L22 10 L22 20.5 Q22 22 20.5 22 L14.5 22 L14.5 15 L9.5 15 L9.5 22 L3.5 22 Q2 22 2 20.5 L2 10 L11.26 1.67 Q12 1 12.74 1.67 Z"/>
+        </svg>
+      </a>
+      <a href="https://x.com/yuttyan4444" target="_blank" rel="noopener noreferrer"
+         aria-label="XでYUCCHIをフォロー" data-tooltip="Xへ" class="x-icon-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.254 5.622L18.244 2.25Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/>
+        </svg>
+      </a>
+    </div>
+    <div class="last-updated">最終更新：2026.10.05</div>
   </div>
 
 </div>
