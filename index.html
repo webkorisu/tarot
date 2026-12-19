@@ -1221,6 +1221,28 @@
     }
     .x-icon-btn:hover::after { opacity: .88; transform: translateY(0); }
   }
+  /* ─── シェア機能 ここから（CSS） ─── */
+  .x-icon-btn.share-icon-btn svg { fill: none; stroke: var(--text-sub); transform: translateX(-1px); }
+  .x-icon-btn.share-icon-btn:hover svg { fill: none; }
+  .share-icon-btn { cursor: pointer; padding: 0; font: inherit; -webkit-tap-highlight-color: transparent; }
+  .share-toast {
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 10000;
+    background: var(--text);
+    color: #fff;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 11px;
+    letter-spacing: .04em;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .share-toast.show { opacity: .92; }
+  /* ─── シェア機能 ここまで（CSS） ─── */
   .last-updated {
     font-family: 'Zen Maru Gothic', sans-serif;
     font-size: 11px;
@@ -1385,8 +1407,14 @@
           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.254 5.622L18.244 2.25Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/>
         </svg>
       </a>
+      <!-- シェア機能 ここから（下のボタン） -->
+      <button type="button" class="x-icon-btn share-icon-btn"
+              aria-label="リンクをシェア" data-tooltip="リンクをシェア" onclick="shareAppLink(this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="none"/><circle cx="6" cy="12" r="3" fill="none"/><circle cx="18" cy="19" r="3" fill="none"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+      </button>
+      <!-- シェア機能 ここまで（下のボタン） -->
     </div>
-    <div class="last-updated">最終更新：2026.10.06</div>
+    <div class="last-updated">最終更新：2026.12.19</div>
   </div>
 
 </div>
@@ -2105,6 +2133,78 @@ function toggleAboutNote() {
 function toggleDataNote() {
   document.getElementById('dataNote').classList.toggle('open');
 }
+</script>
+
+<!-- シェア機能 ここから（トースト） -->
+<div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
+<!-- シェア機能 ここまで（トースト） -->
+
+<script>
+/* ─── シェア機能 ここから（JS） ─── */
+const SHARE_ICON_ENABLED = true;   // false にすると、共有マークが消える
+const SHARE_APP_URL = 'https://webkorisu.github.io/tarot/';   // 固定（location は使わない）
+const SHARE_APP_TITLE = 'タロット占い';
+
+if (!SHARE_ICON_ENABLED) {
+  document.querySelectorAll('.share-icon-btn').forEach(function(b){ b.style.display = 'none'; });
+}
+
+// クリップボードにコピー（失敗時は予備の方法を使う）
+async function copyPlain(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+// 押したボタンのすぐ下（入らなければ上）に、約2秒だけ表示
+let _shareToastTimer = null;
+function showShareToast(msg, btn) {
+  const t = document.getElementById('shareToast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.remove('show');
+  const tw = t.offsetWidth, th = t.offsetHeight;
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  let left = 8, top = 8;
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    left = r.left + r.width / 2 - tw / 2;
+    top = r.bottom + 8;
+    if (top + th > vh - 8) top = r.top - th - 8;
+  }
+  left = Math.max(8, Math.min(left, vw - tw - 8));
+  top = Math.max(8, top);
+  t.style.left = left + 'px';
+  t.style.top = top + 'px';
+  void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(_shareToastTimer);
+  _shareToastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+}
+
+async function shareAppLink(btn) {
+  if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ text: SHARE_APP_TITLE + '\n✿ YUCCHI ✿\n\n' + SHARE_APP_URL }); } catch (e) {}
+    return;
+  }
+  const ok = await copyPlain(SHARE_APP_URL);
+  showShareToast(ok ? 'リンクをコピーしました' : 'コピーできませんでした', btn);
+}
+/* ─── シェア機能 ここまで（JS） ─── */
 </script>
 </body>
 </html>
